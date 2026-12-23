@@ -1,0 +1,129 @@
+# 任务管理接口数据驱动用例集（等价类划分 + 边界值分析 + 异常入参）
+create_cases:
+  - id: task_create_normal
+    payload:
+      title: "nightly_eval_qwen"
+      owner: "user_010"
+      status: "pending"
+      priority: 3
+      payload: "batch=1;model=qwen2.5"
+    expected_status: 201
+
+  - id: task_create_min_priority
+    payload:
+      title: "min_priority_boundary"
+      owner: "user_011"
+      status: "running"
+      priority: 1
+      payload: ""
+    expected_status: 201
+
+  - id: task_create_max_priority
+    payload:
+      title: "max_priority_boundary"
+      owner: "user_012"
+      status: "done"
+      priority: 5
+      payload: "high_priority"
+    expected_status: 201
+
+  - id: task_create_failed_status
+    payload:
+      title: "failed_status_valid"
+      owner: "user_013"
+      status: "failed"
+      priority: 2
+      payload: "retry=1"
+    expected_status: 201
+
+  - id: task_create_priority_zero
+    payload:
+      title: "invalid_priority_0"
+      owner: "user_010"
+      status: "pending"
+      priority: 0
+      payload: ""
+    expected_status: 422
+
+  - id: task_create_priority_six
+    payload:
+      title: "invalid_priority_6"
+      owner: "user_010"
+      status: "pending"
+      priority: 6
+      payload: ""
+    expected_status: 422
+
+  - id: task_create_invalid_status
+    payload:
+      title: "invalid_status_enum"
+      owner: "user_010"
+      status: "archived"
+      priority: 3
+      payload: ""
+    expected_status: 422
+
+  - id: task_create_empty_title
+    payload:
+      title: ""
+      owner: "user_010"
+      status: "pending"
+      priority: 3
+      payload: ""
+    expected_status: 422
+
+  - id: task_create_overlong_title
+    payload:
+      title: "t_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      owner: "user_010"
+      status: "pending"
+      priority: 3
+      payload: ""
+    expected_status: 422
+
+  - id: task_create_empty_owner
+    payload:
+      title: "missing_owner_case"
+      owner: ""
+      status: "pending"
+      priority: 3
+      payload: ""
+    expected_status: 422
+
+list_filter_cases:
+  - id: list_owner_and_status
+    params:
+      owner: "user_042"
+      status: "done"
+      limit: 20
+      offset: 0
+    expected_status: 200
+
+  - id: list_min_limit
+    params:
+      owner: "user_001"
+      limit: 1
+      offset: 0
+    expected_status: 200
+
+  - id: list_max_limit
+    params:
+      status: "pending"
+      limit: 100
+      offset: 0
+    expected_status: 200
+
+  - id: list_invalid_limit_zero
+    params:
+      limit: 0
+    expected_status: 422
+
+  - id: list_invalid_limit_over_max
+    params:
+      limit: 101
+    expected_status: 422
+
+  - id: list_invalid_status_filter
+    params:
+      status: "unknown_status"
+    expected_status: 422

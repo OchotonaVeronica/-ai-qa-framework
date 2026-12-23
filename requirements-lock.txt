@@ -1,0 +1,11 @@
+# 本地实测通过的精确依赖版本（Python 3.11.7 / Windows 10）
+fastapi==0.128.0
+uvicorn==0.40.0
+pydantic==2.12.5
+requests==2.34.2
+pytest==9.2.0
+pytest-xdist==3.9.0
+allure-pytest==2.16.2
+PyYAML==6.0.1
+jsonschema==4.19.2
+locust==2.48.0

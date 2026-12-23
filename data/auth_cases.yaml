@@ -1,0 +1,61 @@
+# 鉴权接口数据驱动用例集（覆盖正常登录、错误凭据、边界输入与注入尝试）
+login_cases:
+  - id: auth_valid_admin
+    username: qa_admin
+    password: "Hit@2026!"
+    expected_status: 200
+    expect_token: true
+
+  - id: auth_valid_guest
+    username: qa_guest
+    password: "Guest#123"
+    expected_status: 200
+    expect_token: true
+
+  - id: auth_wrong_password
+    username: qa_admin
+    password: "WrongPassword!"
+    expected_status: 401
+    expect_token: false
+
+  - id: auth_nonexistent_user
+    username: ghost_user
+    password: "Hit@2026!"
+    expected_status: 401
+    expect_token: false
+
+  - id: auth_empty_username
+    username: ""
+    password: "Hit@2026!"
+    expected_status: 422
+    expect_token: false
+
+  - id: auth_empty_password
+    username: qa_admin
+    password: ""
+    expected_status: 422
+    expect_token: false
+
+  - id: auth_sql_injection_username
+    username: "qa_admin' OR '1'='1"
+    password: "any"
+    expected_status: 401
+    expect_token: false
+
+  - id: auth_sql_injection_password
+    username: qa_admin
+    password: "' OR 1=1 --"
+    expected_status: 401
+    expect_token: false
+
+  - id: auth_whitespace_username
+    username: "   "
+    password: "Hit@2026!"
+    expected_status: 401
+    expect_token: false
+
+  - id: auth_overlong_username
+    username: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    password: "Hit@2026!"
+    expected_status: 422
+    expect_token: false

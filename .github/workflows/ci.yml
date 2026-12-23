@@ -1,0 +1,46 @@
+name: AI QA Framework CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  automated-qa-and-benchmark:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Stage 1 - Smoke Gate (PR Fast Check)
+        run: pytest -m smoke
+
+      - name: Stage 2 - Full Parallel Regression with Allure Data
+        run: pytest -n auto --alluredir=allure-results
+
+      - name: Stage 3 - Reproducible DB Index & AI Regression Benchmark
+        run: python perf/run_benchmark.py
+
+      - name: Upload Allure Results & Benchmark Evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-test-and-benchmark-artifacts
+          path: |
+            allure-results/
+            perf/benchmark_result.json
+          retention-days: 14

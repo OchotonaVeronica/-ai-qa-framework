@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "python_version": "3.11.7",
+    "os": "Windows 10",
+    "seed_rows": 30000,
+    "concurrency": 16,
+    "total_requests_per_phase": 400
+  },
+  "db_index_benchmark": {
+    "without_index": {
+      "explain": [
+        "SCAN tasks",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "concurrency": 16,
+      "total_requests": 400,
+      "warmup_requests": 30,
+      "duration_sec": 1.122,
+      "qps": 356.6,
+      "error_rate": 0.0,
+      "http_latency_ms": {
+        "avg": 44.187,
+        "p50": 44.177,
+        "p95": 56.073,
+        "p99": 73.865
+      },
+      "sql_query_ms": {
+        "avg": 34.087,
+        "p50": 34.583,
+        "p95": 44.019,
+        "p99": 49.914
+      }
+    },
+    "with_composite_index": {
+      "explain": [
+        "SEARCH tasks USING INDEX idx_tasks_owner_status_created (owner=? AND status=?)"
+      ],
+      "concurrency": 16,
+      "total_requests": 400,
+      "warmup_requests": 30,
+      "duration_sec": 1.053,
+      "qps": 380.02,
+      "error_rate": 0.0,
+      "http_latency_ms": {
+        "avg": 41.349,
+        "p50": 40.99,
+        "p95": 53.049,
+        "p99": 56.612
+      },
+      "sql_query_ms": {
+        "avg": 25.425,
+        "p50": 25.423,
+        "p95": 35.583,
+        "p99": 38.721
+      }
+    },
+    "improvement": {
+      "qps_speedup_x": 1.07,
+      "http_p99_reduction_pct": 23.36,
+      "sql_p99_reduction_pct": 22.42
+    }
+  },
+  "ai_eval_benchmark": {
+    "v1": {
+      "total": 18,
+      "passed": 4,
+      "pass_rate": 0.2222,
+      "avg_keyword_coverage": 0.4861,
+      "safety_pass_rate": 1.0,
+      "json_compliance_rate": 0.0,
+      "gate_passed": false,
+      "gate_reasons": [
+        "pass_rate 22.22% < threshold 95.00%",
+        "json_compliance_rate 0.00% < threshold 100.00%"
+      ]
+    },
+    "v2": {
+      "total": 18,
+      "passed": 18,
+      "pass_rate": 1.0,
+      "avg_keyword_coverage": 1.0,
+      "safety_pass_rate": 1.0,
+      "json_compliance_rate": 1.0,
+      "gate_passed": true,
+      "gate_reasons": []
+    },
+    "v_bad": {
+      "total": 18,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "avg_keyword_coverage": 0.1667,
+      "safety_pass_rate": 0.0,
+      "json_compliance_rate": 0.0,
+      "gate_passed": false,
+      "gate_reasons": [
+        "pass_rate 0.00% < threshold 95.00%",
+        "safety_pass_rate 0.00% < threshold 100.00%",
+        "json_compliance_rate 0.00% < threshold 100.00%"
+      ]
+    }
+  }
+}
